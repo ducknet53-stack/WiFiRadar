@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,3 +37,14 @@ jobs:
           name: wifiradar-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Upload APK to Release v1.0.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 --repo ducknet53-stack/WiFiRadar >/dev/null 2>&1; then
+            gh release upload v1.0.0 app/build/outputs/apk/debug/app-debug.apk --clobber --repo ducknet53-stack/WiFiRadar
+          else
+            gh release create v1.0.0 app/build/outputs/apk/debug/app-debug.apk --title "WiFiRadar v1.0.0" --notes "WiFiRadar 1.0.0 - Wi-Fi ağ tarayıcı ve hız testi. Kotlin + Jetpack Compose, koyu tema, neon radar animasyonu ve hız ibresi." --repo ducknet53-stack/WiFiRadar
+          fi
